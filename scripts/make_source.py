@@ -4,10 +4,17 @@ import datetime
 import json
 import os
 import pathlib
+import plistlib
+import zipfile
 
 repo = os.environ["GITHUB_REPOSITORY"]
 base = f"https://github.com/{repo}/releases/download/latest"
 size = pathlib.Path("Maru.ipa").stat().st_size
+# AltStore checks the source version against the IPA, so read the real values.
+with zipfile.ZipFile("Maru.ipa") as z:
+    info = plistlib.loads(z.read("Payload/Maru.app/Info.plist"))
+version = info["CFBundleShortVersionString"]
+build_version = info["CFBundleVersion"]
 source = {
     "name": "マル",
     "identifier": "com.maru.maruapp.altstore",
@@ -28,8 +35,8 @@ source = {
         "category": "entertainment",
         "screenshotURLs": [],
         "versions": [{
-            "version": "1.0.0",
-            "buildVersion": "1",
+            "version": version,
+            "buildVersion": build_version,
             "date": datetime.date.today().isoformat(),
             "localizedDescription": "最初の版。マルを起こす/寝かせる、Live Activity、ウィジェット。",
             "downloadURL": f"{base}/Maru.ipa",
